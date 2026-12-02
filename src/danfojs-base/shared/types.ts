@@ -181,6 +181,7 @@ export interface SeriesInterface extends NDframeInterface {
         prefixSeparator?: string | Array<string>,
         inplace?: boolean
     }): DataFrame
+    toFrame(name?: string): DataFrame
     iat(index: number): number | string | boolean | undefined
     at(index: string | number): number | string | boolean | undefined
     plot(divId: string): IPlotlyLib

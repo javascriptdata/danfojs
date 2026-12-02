@@ -1628,6 +1628,53 @@ describe("Series Functions", () => {
 
   });
 
+  describe("toFrame", function () {
+    it("keeps values, index, dtype and column name", function () {
+      const sf = new dfd.Series([ 10, 11, 12 ], { index: [ "a", "b", "c" ], columns: [ "x" ] });
+      const df = sf.toFrame();
+      assert.equal(df.ndim, 2);
+      assert.deepEqual(df.shape, [ 3, 1 ]);
+      assert.deepEqual(df.columns, [ "x" ]);
+      assert.deepEqual(df.index, [ "a", "b", "c" ]);
+      assert.deepEqual(df.dtypes, [ "int32" ]);
+      assert.deepEqual(df.values, [ [ 10 ], [ 11 ], [ 12 ] ]);
+    });
+    it("uses the name argument as column name", function () {
+      const sf = new dfd.Series([ "p", "q" ], { columns: [ "x" ] });
+      const df = sf.toFrame("label");
+      assert.deepEqual(df.columns, [ "label" ]);
+      assert.deepEqual(df["label"].values, [ "p", "q" ]);
+      assert.deepEqual(df.dtypes, [ "string" ]);
+    });
+    it("keeps a dtype that inference would not pick", function () {
+      const sf = new dfd.Series([ 1, 2, 3 ], { dtypes: [ "float32" ] });
+      assert.deepEqual(sf.toFrame().dtypes, [ "float32" ]);
+    });
+    it("round-trips a DataFrame column", function () {
+      const df = new dfd.DataFrame({ a: [ 1, 2 ], b: [ "x", "y" ] }, { index: [ "r1", "r2" ] });
+      const frame = df["a"].toFrame();
+      assert.deepEqual(frame.columns, [ "a" ]);
+      assert.deepEqual(frame.index, [ "r1", "r2" ]);
+      assert.deepEqual(frame.values, [ [ 1 ], [ 2 ] ]);
+    });
+    it("names the column 0 when the Series has no name", function () {
+      assert.deepEqual(new dfd.Series([ 1, 2 ]).toFrame().columns, [ "0" ]);
+      const empty = new dfd.Series([]).toFrame();
+      assert.deepEqual(empty.columns, [ "0" ]);
+      assert.deepEqual(empty.shape, [ 0, 1 ]);
+    });
+    it("does not share index, dtypes or values with the Series", function () {
+      const sf = new dfd.Series([ 1, 2 ], { index: [ "a", "b" ] });
+      const df = sf.toFrame();
+      assert.notStrictEqual(df.index, sf.index);
+      assert.notStrictEqual(df.dtypes, sf.dtypes);
+      df.index.push("z");
+      df.values[0][0] = 99;
+      assert.deepEqual(sf.index, [ "a", "b" ]);
+      assert.deepEqual(sf.values, [ 1, 2 ]);
+    });
+  });
+
   describe("iat", function () {
     it("iat works on Series", function () {
       const data = [ 1, 2, 3, 4 ];

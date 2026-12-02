@@ -2135,6 +2135,37 @@ export default class Series extends NDframe implements SeriesInterface {
     }
 
     /**
+     * Converts the Series to a DataFrame with a single column.
+     * The DataFrame keeps the Series' index, dtype and config.
+     * @param name Name of the column. Defaults to the Series' column name, or "0" if it has none.
+     * @returns DataFrame with one column holding the Series' values.
+     * @example
+     * ```
+     * const sf = new Series([10, 11, 12], { index: ["a", "b", "c"], columns: ["x"] });
+     * const df = sf.toFrame();
+     * console.log(df.columns, df.index);
+     * //output [ 'x' ] [ 'a', 'b', 'c' ]
+     * ```
+     *
+     * @example
+     * ```
+     * const sf = new Series([10, 11, 12]);
+     * const df = sf.toFrame("count");
+     * console.log(df.columns);
+     * //output [ 'count' ]
+     * ```
+     */
+    toFrame(name?: string): DataFrame {
+        const columnName = name ?? (this.columns.length ? `${this.columns[0]}` : "0");
+        return new DataFrame((this.values as ArrayType1D).map((value) => [value]), {
+            columns: [columnName],
+            index: [...this.index],
+            dtypes: [...this.dtypes],
+            config: { ...this.config }
+        });
+    }
+
+    /**
      * Access a single value for a row index.
      * Similar to iloc, in that both provide index-based lookups. 
      * Use iat if you only need to get or set a single value in a Series.

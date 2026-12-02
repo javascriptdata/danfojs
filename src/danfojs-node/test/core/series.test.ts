@@ -1,6 +1,6 @@
 import { assert, expect } from "chai";
 import { describe, it } from "mocha";
-import { Series } from "../../dist/danfojs-node/src";
+import { Series, DataFrame } from "../../dist/danfojs-node/src";
 
 describe("Series Functions", () => {
 
@@ -1699,6 +1699,53 @@ describe("Series Functions", () => {
 
             const expected = ["one", "two", "three", "four", "five"];
             assert.deepEqual(sf.and(data2).index, expected);
+        });
+    });
+
+    describe("toFrame", function () {
+        it("keeps values, index, dtype and column name", function () {
+            const sf = new Series([10, 11, 12], { index: ["a", "b", "c"], columns: ["x"] });
+            const df = sf.toFrame();
+            assert.equal(df.ndim, 2);
+            assert.deepEqual(df.shape, [3, 1]);
+            assert.deepEqual(df.columns, ["x"]);
+            assert.deepEqual(df.index, ["a", "b", "c"]);
+            assert.deepEqual(df.dtypes, ["int32"]);
+            assert.deepEqual(df.values, [[10], [11], [12]]);
+        });
+        it("uses the name argument as column name", function () {
+            const sf = new Series(["p", "q"], { columns: ["x"] });
+            const df = sf.toFrame("label");
+            assert.deepEqual(df.columns, ["label"]);
+            assert.deepEqual(df["label"].values, ["p", "q"]);
+            assert.deepEqual(df.dtypes, ["string"]);
+        });
+        it("keeps a dtype that inference would not pick", function () {
+            const sf = new Series([1, 2, 3], { dtypes: ["float32"] });
+            assert.deepEqual(sf.toFrame().dtypes, ["float32"]);
+        });
+        it("round-trips a DataFrame column", function () {
+            const df = new DataFrame({ a: [1, 2], b: ["x", "y"] }, { index: ["r1", "r2"] });
+            const frame = df["a"].toFrame();
+            assert.deepEqual(frame.columns, ["a"]);
+            assert.deepEqual(frame.index, ["r1", "r2"]);
+            assert.deepEqual(frame.values, [[1], [2]]);
+        });
+        it("names the column 0 when the Series has no name", function () {
+            assert.deepEqual(new Series([1, 2]).toFrame().columns, ["0"]);
+            const empty = new Series([]).toFrame();
+            assert.deepEqual(empty.columns, ["0"]);
+            assert.deepEqual(empty.shape, [0, 1]);
+        });
+        it("does not share index, dtypes or values with the Series", function () {
+            const sf = new Series([1, 2], { index: ["a", "b"] });
+            const df = sf.toFrame();
+            assert.notStrictEqual(df.index, sf.index);
+            assert.notStrictEqual(df.dtypes, sf.dtypes);
+            (df.index as Array<string>).push("z");
+            (df.values as Array<Array<number>>)[0][0] = 99;
+            assert.deepEqual(sf.index, ["a", "b"]);
+            assert.deepEqual(sf.values, [1, 2]);
         });
     });
 
