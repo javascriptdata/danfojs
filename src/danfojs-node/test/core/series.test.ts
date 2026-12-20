@@ -725,6 +725,18 @@ describe("Series Functions", () => {
             assert.deepEqual(sf.values, expectedValues);
             assert.deepEqual(sf.index, expectedIndex);
         });
+        it("Places NaN values last when sorting in ascending order", function () {
+            const sf = new Series([3, NaN, 1, 5, NaN, 2, 4]);
+            const sortedSf = sf.sortValues();
+            assert.deepEqual(sortedSf.values, [1, 2, 3, 4, 5, NaN, NaN]);
+            assert.deepEqual(sortedSf.index, [2, 5, 0, 6, 3, 1, 4]);
+        });
+        it("Places NaN values last when sorting in descending order", function () {
+            const sf = new Series([3, NaN, 1, 5, NaN, 2, 4]);
+            sf.sortValues({ ascending: false, inplace: true });
+            assert.deepEqual(sf.values, [5, 4, 3, 2, 1, NaN, NaN]);
+            assert.deepEqual(sf.index, [3, 6, 0, 5, 2, 1, 4]);
+        });
     });
 
     describe("describe", function () {

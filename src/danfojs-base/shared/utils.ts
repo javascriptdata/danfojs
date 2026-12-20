@@ -811,7 +811,11 @@ export default class Utils {
         arr: Array<{ index: number | string, value: number | string | boolean }>,
         ascending: boolean
     ) {
-        let sortedValues = arr.sort((obj1, obj2) => {
+        // Missing values have no order, so they are kept out of the sort and placed last
+        const missingValues = arr.filter((obj) => this.isEmpty(obj.value));
+        const validValues = arr.filter((obj) => !this.isEmpty(obj.value));
+
+        let sortedValues = validValues.sort((obj1, obj2) => {
             let a = obj2.value;
             let b = obj1.value;
 
@@ -853,6 +857,6 @@ export default class Utils {
             }
         });
 
-        return sortedValues;
+        return [...sortedValues, ...missingValues];
     }
 }

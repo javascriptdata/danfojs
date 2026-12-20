@@ -1408,6 +1408,17 @@ describe("DataFrame", function () {
                 assert.deepEqual(df.sortValues("date", { "ascending": true }).values, expected2);
             });
 
+            it("Places rows with NaN in the sorted column last", function () {
+                const data = { "A": [3, NaN, 1, 5, 2], "B": ["a", "b", "c", "d", "e"] };
+                const df = new DataFrame(data);
+                const ascending = df.sortValues("A");
+                assert.deepEqual(ascending.values, [[1, "c"], [2, "e"], [3, "a"], [5, "d"], [NaN, "b"]]);
+                assert.deepEqual(ascending.index, [2, 4, 0, 3, 1]);
+                const descending = df.sortValues("A", { ascending: false });
+                assert.deepEqual(descending.values, [[5, "d"], [3, "a"], [2, "e"], [1, "c"], [NaN, "b"]]);
+                assert.deepEqual(descending.index, [3, 0, 4, 2, 1]);
+            });
+
             it("Sort duplicate DataFrame with duplicate columns", function () {
 
                 const data = {

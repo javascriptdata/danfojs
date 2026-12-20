@@ -831,16 +831,19 @@ export default class Series extends NDframe implements SeriesInterface {
         let sortedValues = [];
         let sortedIndex = []
         const rangeIdx = utils.range(0, this.index.length - 1);
-        let sortedIdx = utils.sortArrayByIndex(rangeIdx, this.values, this.dtypes[0]);
-
-        for (let indx of sortedIdx) {
-            sortedValues.push(this.values[indx])
-            sortedIndex.push(this.index[indx])
-        }
+        // Missing values have no order, so they are kept out of the sort and placed last
+        const missingIdx = rangeIdx.filter((i) => utils.isEmpty(this.values[i]));
+        const validIdx = rangeIdx.filter((i) => !utils.isEmpty(this.values[i]));
+        const validValues = validIdx.map((i) => this.values[i]) as ArrayType1D;
+        let sortedIdx = utils.sortArrayByIndex(validIdx, validValues, this.dtypes[0]);
 
         if (ascending) {
-            sortedValues = sortedValues.reverse();
-            sortedIndex = sortedIndex.reverse();
+            sortedIdx = sortedIdx.reverse();
+        }
+
+        for (let indx of [...sortedIdx, ...missingIdx]) {
+            sortedValues.push(this.values[indx])
+            sortedIndex.push(this.index[indx])
         }
 
         if (inplace) {
